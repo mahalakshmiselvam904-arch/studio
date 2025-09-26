@@ -8,6 +8,14 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import {
+  Table,
+  TableHeader,
+  TableRow,
+  TableHead,
+  TableBody,
+  TableCell,
+} from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -99,7 +107,7 @@ export function BudgetTracker() {
       date: new Date().toISOString(),
     };
 
-    setTransactions([...transactions, newTransaction]);
+    setTransactions([...transactions, newTransaction].sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime()));
     setDescription('');
     setAmount('');
     toast({
@@ -220,44 +228,44 @@ export function BudgetTracker() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="space-y-4 max-h-[400px] overflow-y-auto">
+            <div className="max-h-[400px] overflow-y-auto">
               {transactions.length === 0 ? (
-                <p className="text-muted-foreground text-center">No transactions yet.</p>
+                <p className="text-muted-foreground text-center py-4">No transactions yet.</p>
               ) : (
-                transactions.map((t) => (
-                  <div
-                    key={t.id}
-                    className="flex items-center justify-between rounded-md bg-secondary p-3"
-                  >
-                    <div className="flex items-center gap-3">
-                      {t.type === 'income' ? (
-                        <ArrowUpCircle className="h-5 w-5 text-green-500" />
-                      ) : (
-                        <ArrowDownCircle className="h-5 w-5 text-red-500" />
-                      )}
-                      <div>
-                        <p className="font-semibold">{t.category}</p>
-                        <p className="text-sm text-muted-foreground">
-                          {formatDate(t.date)}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-4">
-                       <p
-                        className={`font-semibold ${t.type === 'income' ? 'text-green-600' : 'text-red-600'}`}
-                      >
-                        {formatCurrency(t.amount)}
-                      </p>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => handleDeleteTransaction(t.id)}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-                ))
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Description</TableHead>
+                      <TableHead>Date</TableHead>
+                      <TableHead className="text-right">Income</TableHead>
+                      <TableHead className="text-right">Expense</TableHead>
+                      <TableHead className="w-[50px]"></TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {transactions.map((t) => (
+                      <TableRow key={t.id}>
+                        <TableCell className="font-semibold">{t.category}</TableCell>
+                        <TableCell>{formatDate(t.date)}</TableCell>
+                        <TableCell className="text-right font-semibold text-green-600">
+                          {t.type === 'income' ? formatCurrency(t.amount) : '-'}
+                        </TableCell>
+                        <TableCell className="text-right font-semibold text-red-600">
+                          {t.type === 'expense' ? formatCurrency(t.amount) : '-'}
+                        </TableCell>
+                        <TableCell>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleDeleteTransaction(t.id)}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
               )}
             </div>
           </CardContent>
