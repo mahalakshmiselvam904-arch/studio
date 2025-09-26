@@ -3,9 +3,8 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'TipSplit',
-  description:
-    'A tipping calculator app to help calculate tip on a bill amongst friends.',
+  title: 'Budget Tracker',
+  description: 'A simple app to track your budget.',
 };
 
 export default function RootLayout({
